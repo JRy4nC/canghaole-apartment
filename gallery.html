@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藏好了 · 客厅白模 v0.2（门洞版）</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 15px/1.65 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+  header { padding: 26px 32px 16px; border-bottom: 1px solid #21262d; }
+  h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: .5px; }
+  .sub { color: #8b949e; font-size: 13px; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 22px 24px 60px; }
+  .note { background: #161b22; border: 1px solid #21262d; border-radius: 10px; padding: 14px 18px; margin: 0 0 22px; color: #c9d1d9; font-size: 14px; }
+  .note b { color: #f0b72f; }
+  .note code { color: #58a6ff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+  figure { margin: 0; background: #161b22; border: 1px solid #21262d; border-radius: 10px; overflow: hidden; }
+  figure a { display: block; background: #05080c; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 14px 12px; font-size: 14px; color: #c9d1d9; }
+  figcaption b { color: #58a6ff; }
+  .full { grid-column: 1 / -1; }
+  .full img { max-height: 90vh; object-fit: contain; margin: 0 auto; }
+  footer { margin-top: 26px; color: #8b949e; font-size: 13px; }
+  code { background: #161b22; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>藏好了 · 客厅白模 <span style="color:#58a6ff">v0.2 门洞版</span></h1>
+  <div class="sub">新布局 · 约 75㎡ 三室一厅 · 只做墙体 / 门洞 / 窗洞 · Godot 4.5 Forward+ · Xvfb + lavapipe 实拍 1920×1080</div>
+</header>
+<div class="wrap">
+  <div class="note">
+    <b>先看门洞：</b>蓝色 = 门洞/门洞框/门槛线（尚未装门扇），青色 = 窗玻璃。客厅压到 3.6×4.2 = 15.1㎡，作为唯一枢纽；西走廊通卫生间 / 第三间房 / 妹妹房，东走廊通书房 / 主卧；厨房在玄关东侧；大门北墙入户。
+    <br>本版无家具、无门扇；确认门洞位置与宽度后再继续。
+  </div>
+  <div class="grid">
+    <figure class="full">
+      <a href="screenshots/01_plan.png" target="_blank"><img src="screenshots/01_plan.png" alt="01 俯视平面"></a>
+      <figcaption><b>01 俯视平面</b> — 新布局 + 尺寸表 / 门洞表 / 窗表（右侧面板）</figcaption>
+    </figure>
+    <figure class="full">
+      <a href="screenshots/02_cutaway.png" target="_blank"><img src="screenshots/02_cutaway.png" alt="02 剖切轴测"></a>
+      <figcaption><b>02 剖切轴测</b> — 天花隐藏、墙体压到 34%，一眼看全 10 个空间与所有蓝色门洞</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/03_living_south.png" target="_blank"><img src="screenshots/03_living_south.png" alt="03 客厅：南窗 + 西走廊门洞"></a>
+      <figcaption><b>03 客厅（南望）</b> — 南向大窗 2.2×1.6 + 西走廊门洞</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/04_living_north.png" target="_blank"><img src="screenshots/04_living_north.png" alt="04 客厅：北望小过厅 / 大门 / 走廊门洞"></a>
+      <figcaption><b>04 客厅（北望）</b> — 过厅门洞、东走廊门洞，透过过厅能看到大门与楼廊</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/05_foyer.png" target="_blank"><img src="screenshots/05_foyer.png" alt="05 玄关 / 大门 / 厨房门"></a>
+      <figcaption><b>05 玄关</b> — 北墙大门 1.0×2.05；东侧厨房门 0.8×2.05，门后可见厨房北窗</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/06_west_hall.png" target="_blank"><img src="screenshots/06_west_hall.png" alt="06 西走廊"></a>
+      <figcaption><b>06 西走廊（暗走廊）</b> — 左侧近处第三间房门 0.8×2.0，远处卫生间门 0.8×2.05</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/07_east_hall.png" target="_blank"><img src="screenshots/07_east_hall.png" alt="07 东走廊"></a>
+      <figcaption><b>07 东走廊</b> — 左侧书房门 0.8×2.05，右侧主卧门 0.8×2.05，尽头小窗 0.5×0.6</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/08_sister.png" target="_blank"><img src="screenshots/08_sister.png" alt="08 妹妹房"></a>
+      <figcaption><b>08 妹妹房</b> — 3.3×3.2，南窗 1.5×1.5</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/09_master.png" target="_blank"><img src="screenshots/09_master.png" alt="09 主卧"></a>
+      <figcaption><b>09 主卧</b> — 3.5×3.2，南窗 1.8×1.5</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/10_study.png" target="_blank"><img src="screenshots/10_study.png" alt="10 书房"></a>
+      <figcaption><b>10 书房</b> — 2.3×3.0，东窗 1.2×1.4</figcaption>
+    </figure>
+    <figure>
+      <a href="screenshots/11_kitchen.png" target="_blank"><img src="screenshots/11_kitchen.png" alt="11 厨房"></a>
+      <figcaption><b>11 厨房</b> — 2.2×3.0，北窗 1.4×1.4</figcaption>
+    </figure>
+  </div>
+  <footer>
+    工程目录：<code>/workspaces/codespaces-blank</code> · 结构与重拍命令见 <code>README.md</code>
+  </footer>
+</div>
+</body>
+</html>
