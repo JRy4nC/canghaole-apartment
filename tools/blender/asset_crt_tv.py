@@ -53,7 +53,7 @@ me = bpy.data.meshes.new("Screen")
 me.from_pydata(verts, [], faces)
 me.update()
 scr = bpy.data.objects.new("Screen", me)
-_link(scr)
+link(scr)
 scr.data.materials.append(m_screen)
 for p in scr.data.polygons:
     p.use_smooth = True
@@ -96,11 +96,10 @@ parts.append(sphere("AntTipL", 0.009, (-0.23, 0.18, 1.065), m_metal, segs=16, ri
 parts.append(sphere("AntTipR", 0.009, (0.47, 0.18, 1.065), m_metal, segs=16, rings=8))
 
 root = join(parts, "CRT_TV")
-root.location = (0, 0, 0)
 
 # preview
-setup_preview(target=(0, 0, 0.45), dist=1.75, az=32, el=16, lens=58)
-render_preview(os.path.join(OUT, "preview.png"), samples=28, res=(900, 675))
+setup_preview(target=(0, 0, 0.50), dist=2.7, az=28, el=14, lens=46)
+render_preview(os.path.join(OUT, "preview.png"), samples=16, res=(720, 540))
 print("TRIS", tri_count([root]))
 remove_preview_objects()
 export_glb(os.path.join(OUT, "crt_tv.glb"))

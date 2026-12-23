@@ -67,6 +67,9 @@ def _link(obj):
     bpy.context.collection.objects.link(obj)
 
 
+link = _link
+
+
 def _finish(obj, material, bevel=0.0, bevel_segs=2, subdiv=0, smooth=True):
     if material is not None:
         obj.data.materials.append(material)
@@ -141,22 +144,21 @@ def torus(name, major_r, minor_r, loc=(0, 0, 0), material=None, rot=(0, 0, 0), m
     return ob
 
 
-def lathe(name, profile, loc=(0, 0, 0), material=None, segs=128, rot=(0, 0, 0), close_top=False, close_bottom=False, smooth=True):
-    """profile: list of (radius, z) from bottom to top; revolve around Z."""
+def lathe(name, profile, loc=(0, 0, 0), material=None, segs=128, rot=(0, 0, 0), close_top=False, close_bottom=False, smooth=True, uv_v_scale=1.0):
+    """profile: list of (radius, z) from bottom to top; revolve around Z. UV: u around, v along profile."""
     verts = []
     faces = []
     n = len(profile)
-    for i in range(segs):
-        a = 2.0 * math.pi * i / segs
+    for i in range(segs + 1):
+        a = 2.0 * math.pi * (i % segs) / segs
         ca, sa = math.cos(a), math.sin(a)
         for (r, z) in profile:
             verts.append((r * ca, r * sa, z))
     for i in range(segs):
-        i2 = (i + 1) % segs
         for j in range(n - 1):
             a = i * n + j
-            b = i2 * n + j
-            c = i2 * n + j + 1
+            b = (i + 1) * n + j
+            c = (i + 1) * n + j + 1
             d = i * n + j + 1
             faces.append((a, b, c, d))
     if close_bottom:
@@ -166,6 +168,21 @@ def lathe(name, profile, loc=(0, 0, 0), material=None, segs=128, rot=(0, 0, 0), 
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     me.update()
+    uvl = me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            i = vi // n
+            j = vi % n
+            if i == segs and (vi in [k * n for k in range(1)]):
+                i = 0
+            u = float(i) / float(segs)
+            v = float(j) / float(max(n - 1, 1)) * uv_v_scale
+            # handle closing caps crudely
+            if poly.index >= segs * (n - 1):
+                u = 0.5
+                v = 0.5
+            uvl.data[li].uv = (u, v)
     ob = bpy.data.objects.new(name, me)
     _link(ob)
     ob.location = loc
@@ -199,8 +216,17 @@ def curve_tube(name, points, radius, material=None, res=12, bevel_res=6, cyclic=
     return ob
 
 
+def to_mesh(ob):
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.convert(target='MESH')
+    return bpy.context.active_object
+
+
 def join(objs, name=None):
     objs = [o for o in objs if o is not None]
+    objs = [to_mesh(o) if o.type in ('CURVE', 'SURFACE') else o for o in objs]
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
@@ -234,14 +260,14 @@ def tri_count(objs=None):
     return total
 
 
-def setup_preview(target=(0, 0, 0.3), dist=1.8, az=35, el=18, lens=60, bg=(0.035, 0.04, 0.05)):
+def setup_preview(target=(0, 0, 0.3), dist=1.8, az=35, el=18, lens=50, bg=(0.035, 0.04, 0.05)):
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.device = 'CPU'
-    scene.cycles.samples = 24
+    scene.cycles.samples = 16
     scene.cycles.use_denoising = True
-    scene.render.resolution_x = 800
-    scene.render.resolution_y = 600
+    scene.render.resolution_x = 720
+    scene.render.resolution_y = 540
     scene.render.resolution_percentage = 100
     scene.render.film_transparent = False
     scene.view_settings.view_transform = 'Filmic'
@@ -290,7 +316,7 @@ def setup_preview(target=(0, 0, 0.3), dist=1.8, az=35, el=18, lens=60, bg=(0.035
     return cam
 
 
-def render_preview(path, samples=24, res=(800, 600)):
+def render_preview(path, samples=16, res=(720, 540)):
     scene = bpy.context.scene
     scene.cycles.samples = samples
     scene.render.resolution_x = res[0]
@@ -301,6 +327,9 @@ def render_preview(path, samples=24, res=(800, 600)):
 
 
 def export_glb(path, selected_only=False):
+    for o in list(bpy.context.scene.objects):
+        if o.type in ('CURVE', 'SURFACE'):
+            to_mesh(o)
     bpy.ops.object.select_all(action='DESELECT')
     for o in bpy.context.scene.objects:
         if o.type in ('MESH', 'CURVE') and o.name != 'PreviewGround' and not o.name.startswith("Preview"):

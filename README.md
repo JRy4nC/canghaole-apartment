@@ -1,61 +1,91 @@
-# 藏好了 · 客厅白模（v0.2 门洞版）
+# 藏好了 · 新布局公寓（Godot 4.5 写实低模 + 光影）
 
-Godot 4.5 Forward+ 结构白模。按新布局重建为约 75㎡ 的三室一厅，本版**只做墙体、门洞、窗洞和标注**：门都是空洞口（蓝色洞口框 + 门槛线），没有门扇，也没有家具。
+约 75㎡ 三室一厅的 90 年代中国公寓：新布局门洞版确认后，完成 Blender 道具/门窗/床模型、Godot 材质与雨夜灯光、1080p 第一人称光影图。
+美术风格统一为 **写实低模 + 哑光 PBR**（不再追求 3A 高模），重点放在材质统一、穿模修正与光影氛围。
 
-## 运行 / 重拍截图
+## 最终图片（`screenshots/final/`，1920×1080）
+
+| 文件 | 内容 |
+|---|---|
+| `00_contact_sheet.jpg` | 12 张总览拼图（快速预览用） |
+| `01_living_hero.png` | 客厅主视角：吊灯、沙发、茶几、电视墙、雨窗、窗帘、扶手椅 |
+| `02_tv_wall.png` | 电视墙：CRT 雪花屏、录像机、机顶盒/电视柜、花瓶、全家福、福字 |
+| `03_sofa.png` | 沙发 + 茶几 + 窗外雨夜 |
+| `04_window_rain.png` | 南窗雨夜 + 窗帘 |
+| `05_foyer.png` | 玄关：入户大门、鞋柜、厨房门 |
+| `06_west_hall.png` | 从客厅看西侧暗走廊：边柜、挂钟、1996 挂历、门 |
+| `07_east_hall.png` | 东走廊：书房门、主卧门、尽头小窗 |
+| `08_sister.png` | 妹妹房：床、格子被、兔子玩偶、窗帘 |
+| `09_master.png` | 主卧：木床、暗红被、双枕、雨窗 |
+| `10_study.png` | 书房：书架、书桌 |
+| `11_kitchen.png` | 厨房：瓷砖墙、操作台、灶台 |
+| `12_cutaway.png` | 全屋剖切轴测 |
+
+白模阶段（v0.2 门洞版）图片仍在 `screenshots/01_plan.png` … `11_kitchen.png`，可对照结构。
+
+## 运行 / 重拍
 
 ```bash
-# 直接打开（默认停在 03_living_south 视角）
+# 直接打开（默认停在客厅主视角）
 /home/codespace/1/tools/Godot_v4.5.1-stable_linux.x86_64 --path .
 
-# 无头 Vulkan (lavapipe) 重拍全部截图 → screenshots/
+# 无头 Vulkan (lavapipe) 重拍全部 1080p 最终图 → screenshots/final/
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json \
 xvfb-run -a -s "-screen 0 1920x1080x24" \
 /home/codespace/1/tools/Godot_v4.5.1-stable_linux.x86_64 --path . \
   --rendering-driver vulkan --audio-driver Dummy -- --shots
 
-# 只拍某几张
-... -- --shots --only=01_plan,02_cutaway
+# 只拍某几张 / 快速 960×540 预览
+... -- --shots --only=01_living_hero,02_tv_wall
+... --resolution 960x540 -- --shots
 ```
 
-## 截图
+## 场景实现
 
-| 文件 | 内容 |
-|---|---|
-| `screenshots/01_plan.png` | 俯视正交平面（房间 / 门洞 / 窗洞标注 + 右侧尺寸与门窗表） |
-| `screenshots/02_cutaway.png` | 剖切轴测（天花隐藏、墙体压到 34%） |
-| `screenshots/03_living_south.png` | 客厅南望：南窗 + 西走廊门洞 |
-| `screenshots/04_living_north.png` | 客厅北望：过厅门洞 + 东走廊门洞 + 大门/楼廊 |
-| `screenshots/05_foyer.png` | 玄关：大门 + 厨房门 + 厨房北窗 |
-| `screenshots/06_west_hall.png` | 西走廊：第三间房门 + 卫生间门 |
-| `screenshots/07_east_hall.png` | 东走廊：书房门 + 主卧门 + 东端小窗 |
-| `screenshots/08_sister.png` | 妹妹房：南窗 |
-| `screenshots/09_master.png` | 主卧：南窗 |
-| `screenshots/10_study.png` | 书房：东窗 |
-| `screenshots/11_kitchen.png` | 厨房：北窗 |
+- 布局：沿用 v0.2 新布局（x 0..10.4 西→东，z 0..7.2 北/入户→南/采光，层高 2.75m，外墙 0.20m，内墙 0.12m）。
+- `scripts/refined_scene.gd`：墙体、地面、天花、墙裙/踢脚线/腰线、9 扇门、8 扇窗、窗帘、全屋家具与道具、2D 画作、立柱/边柜/床等摆放与穿模修正。
+- `scripts/main.gd`：Environment（ACES、Glow、SSR、SSAO、体积雾）、灯光（吊灯暖光、南窗冷光、CRT 蓝光、各房间补光）、景深、12 个机位。
+- `shaders/rain_night.gdshader`：雨夜窗景（雨丝、玻璃水珠、远处零星窗灯）。
+- `shaders/crt_static.gdshader`：CRT 雪花屏。
+- 材质：全部改用 **Poly Haven CC0 2K PBR 贴图**（triplanar 映射，哑光参数统一：金属度仅保留给五金件，镜面反射压低）；旧工程贴图一张未用。
+  - 贴图 slug：`old_wooden_floor_02`、`plastered_wall_02`、`painted_plaster_wall`、`terrazzo_tiles`、`old_mosaic_floor`、`floor_tiles_08`、`dirty_concrete`、`decrepit_wallpaper`、`rosewood_veneer1`、`dark_wood`、`wood_cabinet_worn_long`、`cherry_veneer`、`quatrefoil_jacquard_fabric`、`crepe_satin`、`rough_linen`、`fabric_pattern_07`、`fabric_pattern_05`、`velour_velvet`、`caban`、`floral_jacquard`、`brown_leather` 等，位于 `assets/textures/cc0/<slug>/`。
+- 2D 道具（全家福、福字、囍、1996 挂历、挂钟表盘、月份牌、报纸、儿童画、蕾丝、青花瓷纹）由 `tools/gen_2d_art.py` / `tools/gen_porcelain.py` 程序化生成，位于 `assets/textures/gen/`。
 
-## 坐标与尺寸
+## 高模/低模资产库（可复用）
 
-- 坐标：x 0..10.4（西→东），y 向上，z 0..7.2（北/入户 → 南/采光），单位米。
-- 总占地 10.4 × 7.2 ≈ 74.9㎡；层高 2.75 m；外墙 0.20 m；内墙 0.12 m；地面 1 m 网格。
+- 资产目录：`highpoly/<name>/`，每个目录含 `*.blend`（源文件）、`*.glb`（Godot 可导入，已复制到 `assets/models/`）、`preview.png`（Cycles 预览）。
+- 生成脚本：`tools/blender/asset_*.py` + `tools/blender/bl_common.py`，全部通过 Blender `bpy` 脚本化重建。
+- Blender 4.5.18 已放在持久目录：`/home/codespace/tools/blender/blender`（不在 repo 内，避免 1.2GB 进仓库；`/tmp` 会被容器重启清空，不要放这里）。
+- 重建示例：
+  ```bash
+  /home/codespace/tools/blender/blender -b --factory-startup -P tools/blender/asset_bed.py
+  ```
 
-| 空间 | 宽×深 (m) | 面积 | 开口 / 窗 |
+| 资产 | 目录 | 三角面 | 说明 |
 |---|---|---|---|
-| 客厅 | 3.6×4.2 | 15.1㎡ | 南窗 2.2×1.6；北接过厅门洞 1.2×2.2；西接西走廊门洞 0.9×2.2；东接东走廊门洞 0.8×2.2 |
-| 妹妹房 | 3.3×3.2 | 10.6㎡ | 北墙妹妹房门 0.8×2.05；南窗 1.5×1.5 |
-| 主卧 | 3.5×3.2 | 11.2㎡ | 北墙主卧门 0.8×2.05；南窗 1.8×1.5 |
-| 书房 | 2.3×3.0 | 6.9㎡ | 南墙书房门 0.8×2.05；东窗 1.2×1.4 |
-| 厨房 | 2.2×3.0 | 6.6㎡ | 西墙厨房门 0.8×2.05；北窗 1.4×1.4 |
-| 卫生间 | 2.2×2.0 | 4.4㎡ | 东墙卫生间门 0.8×2.05；西墙高窗 0.5×0.5 |
-| 第三间房（储藏/小黑屋） | 2.2×2.0 | 4.4㎡ | 东墙门 0.8×2.0；西墙高窗 0.6×0.5（封板） |
-| 玄关 | 2.6×2.0 | 5.2㎡ | 北墙大门 1.0×2.05 |
-| 小过厅 | 2.6×1.0 | 2.6㎡ | 南侧过厅门洞 1.2×2.2 |
-| 西走廊（暗走廊） | 1.1×4.0 | 4.4㎡ | 东接客厅；西侧卫生间门、第三间房门；南端妹妹房门 |
-| 东走廊 | 3.5×1.0 | 3.5㎡ | 西接客厅；北侧书房门；南侧主卧门；东端小窗 0.5×0.6 |
+| CRT 电视 | `crt_tv` | 18k | 弧面屏、旋钮、喇叭格栅、兔耳天线 |
+| 老式拨盘电话 | `rotary_phone` | 42k | 转盘孔圈、听筒、螺旋电话线 |
+| 搪瓷杯 | `enamel_mug` | 11k | 双壁口沿、蓝边、掉瓷斑 |
+| 保温瓶 | `thermos` | 19k | 红漆瓶身、镀铬肩/盖、金环、提手 |
+| 青花瓷花瓶 | `porcelain_vase` | 12k | 车削轮廓 + 程序化青花 UV 贴图 |
+| 搪瓷吊灯 | `hanging_lamp` | 13k | 墨绿外壳 + 白内壁 + 灯泡 + 吊线 |
+| 吊扇 | `ceiling_fan` | 9k | 4 叶木扇 + 金属电机 + 拉绳 |
+| 室内木门 | `door_interior` | 11k | 门框 + 可旋转门扇（原点在合页）+ 黄铜把手 |
+| 入户门 | `door_entrance` | 13k | 深色钢木门、猫眼、大锁板 |
+| 三人沙发 | `sofa` | 11k | 木框、卷扶手、坐垫/靠垫 |
+| 茶几 | `coffee_table` | 8k | 红木、束腰、下层板 |
+| 扶手椅 | `armchair` | 9k | 木扶手 + 软垫 |
+| 电视柜 / 边柜 / 鞋柜 | `tv_cabinet` / `sideboard` / `shoe_cabinet` | 7k / 9k / 6k | 倒角、门板、抽屉、黄铜五金 |
+| 花架盆栽 | `plant` | 37k | 木架 + 青花盆 + 15 片叶 |
+| 窗帘 | `curtain` | 29k | 褶皱布片（Solidify+Subsurf） |
+| 单人床 / 双人床 | `bed_single` / `bed_double` | 5k / 6k | 床架、床头板、床垫、枕头、垂坠被子（非方块） |
+| 窗（8 种尺寸） | `windows/` | 2–3k | 窗框、窗棂、玻璃/封板、窗台 |
 
-## 文件结构
+## 已修正问题（相对上一轮）
 
-- `scripts/whitebox.gd` — 全部墙体、门窗洞口、标注（程序化，无外部模型）
-- `scripts/main.gd` — 环境、灯光、相机、平面图 overlay、截图流程
-- `shaders/floor_grid.gdshader` — 1 m 世界网格地面
-- `assets/fonts/WenQuanYiZenHei.ttc` — 中文标注字体（系统自带）
+- 删除空气中的悬浮粒子（之前的“白色方块”是粒子 billboard 被放大导致过曝）。
+- 材质统一为哑光：木/布/墙面降低镜面、提高粗糙度；金属仅保留黄铜/镀铬且降低反射强度；CRT 由银色塑料改为深色外壳；窗帘改亚麻质感。
+- 穿模修正：客厅扶手椅/盆栽/茶几/边柜重新排位；主卧衣柜移到北墙、床靠东墙、梳妆台靠西墙（避免床尾插进衣柜、床头柜插进梳妆台）；妹妹房相机移出衣柜；厨房相机移出操作台。
+- 床重做：Blender 生成带床架/床头板/床垫/柔软被子/枕头的单人床与双人床，替换原来的纯方块床。
+- CRT 电视原点修正，雪花屏与屏幕对齐；窗景雨丝、远景灯火重做。
+- 妹妹房兔子玩偶改成球体拼接的布偶，不再像瓶子。
